@@ -182,6 +182,19 @@ Patches on 3.22.1
 
     fork: macOS CI checks that --cntl-ka sets the keepalive options
 
+    fork: version 3.22.1-v3
+
+    feature: json: out_of_order in UDP interval reports
+        src/iperf_api.c - the receiver's UDP interval reports (per stream,
+        "sum" and "sum_bidir_reverse") carry "out_of_order", the packets that
+        arrived after a later one during the interval. ESnet only reports it
+        in the end summary, which a long-running test (-t 0) never reaches.
+        JSON only (-J, --json-stream); text output unchanged.
+        Test: iperf3v/tests/test_interval_out_of_order.sh.
+        Upstream: not proposed.
+
+    fork: version 3.22.1-v4
+
 Known issues
 ------------
 
