@@ -48,6 +48,7 @@ strip -o "$bin" "$stage/root/opt/iperf3v/bin/iperf3v"
 codesign -s - -f "$bin" 2>/dev/null    # strip may drop the ad hoc signature arm64 requires
 cp "$stage/root/opt/iperf3v/share/man/man1/iperf3v.1" "$out/share/man/man1/"
 cp LICENSE PATCHLOG README-iperf3v.md "$out/"
+bash iperf3v/third-party-notices.sh "$v" macos "$ossl/include" > "$out/THIRD_PARTY_NOTICES.txt"
 
 foreign=$(otool -L "$bin" | tail -n +2 | awk '{print $1}' | grep -v -E '^/usr/lib/|^/System/' || true)
 [ -z "$foreign" ] || fail "links libraries outside the system:

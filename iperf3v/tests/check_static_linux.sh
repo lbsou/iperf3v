@@ -1,7 +1,8 @@
 #!/bin/bash
 # check_static_linux.sh <tarball>: the Linux package must hold one fully
 # static iperf3v (no shared library, no program interpreter) with --cntl-ka
-# and OpenSSL authentication, plus its documents. With Docker, also runs it
+# and OpenSSL authentication, plus its documents and license notices (musl,
+# OpenSSL in THIRD_PARTY_NOTICES.txt). With Docker, also runs it
 # alone in a FROM scratch image. Needs readelf (binutils).
 set -euo pipefail
 fail() { echo "FAIL  $*" >&2; exit 1; }
@@ -23,8 +24,11 @@ $needed"
 case "$hdr" in *INTERP*) fail "has a program interpreter (dynamic loader)";; esac
 "$bin" --help | grep -q -- --cntl-ka || fail "--cntl-ka missing"
 "$bin" --version | grep -q authentication || fail "built without OpenSSL authentication"
-for f in LICENSE PATCHLOG README-iperf3v.md share/man/man1/iperf3v.1; do
+for f in LICENSE THIRD_PARTY_NOTICES.txt PATCHLOG README-iperf3v.md share/man/man1/iperf3v.1; do
     [ -f "$dir/$f" ] || fail "$f missing"
+done
+for lib in "musl libc" "OpenSSL"; do
+    grep -q "^- $lib " "$dir/THIRD_PARTY_NOTICES.txt" || fail "$lib missing from THIRD_PARTY_NOTICES.txt"
 done
 
 if command -v docker >/dev/null && docker info >/dev/null 2>&1; then

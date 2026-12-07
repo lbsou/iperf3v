@@ -37,8 +37,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: cygwin/cygwin-install-action@v4
         with:
-          packages: gcc-core make libssl-devel zlib-devel
-      - name: Package
+          packages: gcc-core make libssl-devel zlib-devel curl
+      - name: Package (and the source of the shipped cygwin1.dll)
         shell: C:\cygwin\bin\bash.exe --login --norc -eo pipefail -o igncr '{0}'
         run: |
           cd "$GITHUB_WORKSPACE"
@@ -86,6 +86,9 @@ jobs:
             git log --reverse --format='- %s' "$base..$GITHUB_REF_NAME"
             echo
             echo "Problèmes connus : voir la section « Known issues » de PATCHLOG. Sommes SHA-256 : SHA256SUMS."
+            echo
+            echo "Licences : LICENSE (iperf3) et THIRD_PARTY_NOTICES.txt (bibliothèques liées ou livrées) dans chaque archive."
+            echo "cygwin-*-src.tar.xz : source du cygwin1.dll livré dans l'archive Windows (LGPL)."
           } > notes.md
       - name: Publish
         env:
