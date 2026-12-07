@@ -8,6 +8,8 @@
 > named `iperf3v` so it never clashes with a distribution's `iperf3` package. Generic fixes are proposed
 > upstream. Releases: Windows x86_64, fully static Linux x86_64 and aarch64, macOS 15+ arm64
 > (with `--cntl-ka`). License: BSD (see `LICENSE`), copyright The Regents of the University of California (LBNL/ESnet).
+> Libraries linked into the binaries or shipped with them (OpenSSL, musl, Cygwin DLL, zlib): `THIRD_PARTY_NOTICES.txt`
+> in each archive; each release attaches the source of the `cygwin1.dll` it ships (LGPL).
 
 Fork maintenu d'iperf3 (ESnet). Le `README.md` d'origine reste intact ; ce fichier décrit seulement
 ce qui diffère.
@@ -49,7 +51,9 @@ Windows (Cygwin, paquets `gcc-core make libssl-devel zlib-devel`) :
 cp src/.libs/iperf3.exe iperf3v.exe   # ou src/iperf3.exe selon la présence de .libs
 ```
 
-À livrer à côté de `iperf3v.exe` : `cygwin1.dll`, `cygcrypto-3.dll`, `cygz.dll`.
+À livrer à côté de `iperf3v.exe` : `cygwin1.dll`, `cygcrypto-3.dll`, `cygz.dll`, avec `LICENSE` et
+`THIRD_PARTY_NOTICES.txt` (`iperf3v/third-party-notices.sh`), et la source du `cygwin1.dll` livré, que la
+LGPL exige : `iperf3v/cygwin-source.sh` la télécharge (paquet Cygwin `curl`) et la release la joint.
 `configure` doit afficher `checking TCP_KEEPIDLE socket option... yes`.
 
 Binaire Linux entièrement statique (celui des releases, musl et OpenSSL inclus), sous Alpine :
