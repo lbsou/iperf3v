@@ -195,6 +195,21 @@ Patches on 3.22.1
 
     fork: version 3.22.1-v4
 
+    fix: server: nul-terminate the cookie read from the client
+        src/iperf.h, src/iperf_api.c - one guard byte after the cookie, zeroed
+        with it: a client sending 37 non-NUL bytes no longer leaves the string
+        handled by iperf_on_connect() unterminated.
+        Upstream: merged in master after 3.22.1 (e485b66, PR #2054); backport.
+
+    fix: auth: a failed RSA operation yields no text on OpenSSL 3
+        src/iperf_auth.c - the result of EVP_PKEY_encrypt()/EVP_PKEY_decrypt()
+        is checked: a token the server cannot decrypt gives an empty text
+        instead of the whole uninitialized output buffer.
+        Test: src/t_auth.c (make check), test_decrypt_rejects_bad_ciphertext.
+        Upstream: merged in master after 3.22.1 (1ca7eba, PR #2097); backport.
+
+    fork: version 3.22.1-v5
+
 Known issues
 ------------
 
