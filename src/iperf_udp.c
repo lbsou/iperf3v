@@ -776,7 +776,7 @@ iperf_udp_accept(struct iperf_test *test)
 
         if (iperf_udp_buffercheck(test, s) < 0)
             return -1;
-        c = netannounce(test->settings->domain, Pudp, test->bind_address, test->bind_dev, test->server_port);
+        c = iperf_udp_announce(test);
         if (c < 0) {
             i_errno = IESTREAMLISTEN;
             return -1;
