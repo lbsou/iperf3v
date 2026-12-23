@@ -21,5 +21,6 @@ for c in $fixes; do
     fi
     echo "ok    $(git -C "$root" log -1 --format='%h %s' "$c")"
 done
-./configure -q >/dev/null && make -j"$(nproc 2>/dev/null || echo 4)" -s >/dev/null
+./configure -q >/dev/null
+make -j"$(nproc 2>/dev/null || echo 4)" -s >/dev/null
 echo "fix: commits apply on $base and build"
