@@ -219,6 +219,7 @@ iperf_udp_recv(struct iperf_stream *sp)
     int sock_opt = 0;
     int       dgram_sz;
     int       buf_sz;
+    int       truncated = 0; /* r is the datagram length, only its header was copied */
     char      *dgram_buf;
     char      *dgram_buf_end;
     const int min_pkt_size = sizeof(uint32_t) * 3; /* sec + usec + pcount (32-bit) */
@@ -251,6 +252,9 @@ iperf_udp_recv(struct iperf_stream *sp)
 	r = Nrecv_no_select(sp->socket, sp->buffer, size, Pudp, sock_opt);
 	dgram_sz = sp->settings->blksize;
 	buf_sz = r;
+#if defined(HAVE_MSG_TRUNC)
+	truncated = (sock_opt & MSG_TRUNC) != 0;
+#endif
     }
 
     /*
@@ -266,6 +270,15 @@ iperf_udp_recv(struct iperf_stream *sp)
         int ctrl = iperf_udp_handle_ctrl_dgram(test, sp->socket, sp->buffer, r);
         if (ctrl != 0)
             return ctrl < 0 ? -1 : 0;
+    }
+
+    if (truncated) {
+        /* At least the UDP message header must be present */
+        if (r < size)
+            return NET_HARDERROR;
+        /* One datagram per read: a longer one is not walked beyond the buffer */
+        if (buf_sz > dgram_sz)
+            buf_sz = dgram_sz;
     }
 
     // Check dgram_sz is greater than 0
