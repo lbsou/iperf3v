@@ -31,9 +31,9 @@ La liste à jour des patchs, avec leur statut en amont, est dans [`PATCHLOG`](PA
 
 ## Versions
 
-`<tag ESnet>-vN` : `3.22.1-v1` était la première version d'iperf3v sur le tag ESnet `3.22.1`.
+`<tag ESnet>-vN` : `3.22.2-v1` est la première version d'iperf3v sur le tag ESnet `3.22.2`.
 `N` augmente à chaque publication sur le même tag et revient à 1 sur un nouveau tag ESnet.
-`iperf3v --version` l'affiche. Tag Git de publication : `v3.22.1-v1`.
+`iperf3v --version` l'affiche. Tag Git de publication : `v3.22.2-v1`.
 
 ## Compiler
 
@@ -74,7 +74,7 @@ extraction, `xattr -d com.apple.quarantine bin/iperf3v`.
 ## Branches
 
 - `master` : miroir intact d'ESnet (mis à jour par « Sync fork »).
-- `fork/<tag ESnet>` (ex. `fork/3.22.1`) : le tag ESnet, puis la série de patchs, un patch par commit,
+- `fork/<tag ESnet>` (ex. `fork/3.22.2`) : le tag ESnet, puis la série de patchs, un patch par commit,
   préfixé `windows:`, `fix:`, `feature:` ou `fork:`. **Une branche `fork/*` publiée n'est jamais
   réécrite** : une correction s'ajoute en commit `fixup! <titre du patch>`, et la série n'est nettoyée
   qu'au portage vers le tag ESnet suivant (nouvelle branche `fork/<nouveau tag>`).

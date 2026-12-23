@@ -58,7 +58,7 @@ Windows/Cygwin port that had been maintained separately until now:
 | `--bidir` tolerates out-of-order packets before the connect reply | all | [issue #2132](https://github.com/esnet/iperf/issues/2132), [PR #2134](https://github.com/esnet/iperf/pull/2134) |
 | Rate-limited sender keeps sleeping (no 100% CPU in long tests) | all | [issue #2133](https://github.com/esnet/iperf/issues/2133), [PR #2135](https://github.com/esnet/iperf/pull/2135) |
 | Lost UDP connect reply: resent, with an implicit reply in `-R`/`--bidir` | all (full recovery needs iperf3v on both ends) | related to [PR #1402](https://github.com/esnet/iperf/pull/1402) |
-| `--skip-rx-copy` byte accounting | all | not proposed yet |
+| `--skip-rx-copy` byte and packet accounting, UDP server reply address on multi-address hosts, and other ESnet fixes not yet in a release | all | backports from ESnet `master` (list in `PATCHLOG`) |
 | `--cntl-ka` (control connection keepalive) available on macOS | macOS | not proposed yet |
 | Shared UDP receive socket for servers with several streams | Windows | n/a (Windows unsupported upstream) |
 | High-resolution pacing timer, TransmitFile, non-fatal DSCP, `--cntl-ka` build fix | Windows | n/a |
@@ -72,9 +72,9 @@ they fall back to the stock behavior.
 
 ## Versions and branches
 
-- Versions are `<ESnet tag>-vN`: `3.22.1-v2` is the second iperf3v release on ESnet `3.22.1`. `iperf3v --version`
-  shows it, and the release tags are `v3.22.1-v2` and so on. Pin a tag, not a branch.
-- `fork/<ESnet tag>` (the default branch, `fork/3.22.1` today) holds the ESnet tag plus the patch series. A published
+- Versions are `<ESnet tag>-vN`: `3.22.2-v2` is the second iperf3v release on ESnet `3.22.2`. `iperf3v --version`
+  shows it, and the release tags are `v3.22.2-v2` and so on. Pin a tag, not a branch.
+- `fork/<ESnet tag>` (the default branch, `fork/3.22.2` today) holds the ESnet tag plus the patch series. A published
   `fork/*` branch is never rewritten; corrections are added as new commits and folded in at the next port.
 - `master` mirrors ESnet's `master`.
 - A weekly workflow lists what changed at ESnet (issues, pull requests, releases) in a "Veille ESnet" issue, with what

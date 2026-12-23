@@ -16,8 +16,13 @@ Each patch is one commit. The prefix of the commit title is its label:
 Upstream status: not proposed / issue #n / PR #n / merged in 3.x (patch dropped
 at the next port).
 
-Patches on 3.22.1
+Patches on 3.22.2
 -----------------
+
+Ported from fork/3.22.1 (last release 3.22.1-v6). ESnet 3.22.2 adds one change
+to 3.22.1: the limits on the parameters received from the client
+(CVE-2026-148288). Dropped at the port: "fix: udp: fix --skip-rx-copy byte
+accounting", replaced by the ESnet fix (PR #2075, backported below).
 
     windows: dscp: fix Cygwin/Windows header includes
         src/dscp.c - strcasecmp and IP_TOS headers on Cygwin/Win32.
@@ -41,11 +46,6 @@ Patches on 3.22.1
         src/iperf_api.c - IP_TOS / IPV6_TCLASS failures become warnings.
         Upstream: not proposed.
 
-    fix: udp: fix --skip-rx-copy byte accounting
-        src/iperf_udp.c - with MSG_TRUNC the received size is the truncated
-        size; count blksize instead.
-        Upstream: not proposed.
-
     windows: configure: include <sys/types.h> in TCP_KEEPIDLE check so
     --cntl-ka is enabled on Cygwin
         configure.ac and configure - Cygwin's <netinet/tcp.h> uses u_int16_t
@@ -54,7 +54,7 @@ Patches on 3.22.1
         Cygwin; AM_MAINTAINER_MODE keeps make from regenerating it).
         Upstream: not proposed.
 
-    fork: identify as iperf3v 3.22.1-v1
+    fork: identify as iperf3v 3.22.2-v1
         configure.ac, configure, PATCHLOG, README-iperf3v.md, iperf3v/BASE_TAG.
 
     fork: add Linux netns regression harness
@@ -133,8 +133,6 @@ Patches on 3.22.1
         Test: iperf3v/tests/loopback_udp.sh (CI, Cygwin job).
         Upstream: not proposed (ESnet does not support Windows).
 
-    fork: version 3.22.1-v2
-
     fix: api: sleep in iperf_check_throttle when the average rate equals
     the target
         src/iperf_api.c - the average rate since the start is truncated to
@@ -182,8 +180,6 @@ Patches on 3.22.1
 
     fork: macOS CI checks that --cntl-ka sets the keepalive options
 
-    fork: version 3.22.1-v3
-
     feature: json: out_of_order in UDP interval reports
         src/iperf_api.c - the receiver's UDP interval reports (per stream,
         "sum" and "sum_bidir_reverse") carry "out_of_order", the packets that
@@ -193,22 +189,67 @@ Patches on 3.22.1
         Test: iperf3v/tests/test_interval_out_of_order.sh.
         Upstream: not proposed.
 
-    fork: version 3.22.1-v4
-
     fix: server: nul-terminate the cookie read from the client
         src/iperf.h, src/iperf_api.c - one guard byte after the cookie, zeroed
         with it: a client sending 37 non-NUL bytes no longer leaves the string
         handled by iperf_on_connect() unterminated.
-        Upstream: merged in master after 3.22.1 (e485b66, PR #2054); backport.
+        Upstream: merged in master, not in 3.22.2 (e485b66, PR #2054); backport.
 
     fix: auth: a failed RSA operation yields no text on OpenSSL 3
         src/iperf_auth.c - the result of EVP_PKEY_encrypt()/EVP_PKEY_decrypt()
         is checked: a token the server cannot decrypt gives an empty text
         instead of the whole uninitialized output buffer.
         Test: src/t_auth.c (make check), test_decrypt_rejects_bad_ciphertext.
-        Upstream: merged in master after 3.22.1 (1ca7eba, PR #2097); backport.
+        Upstream: merged in master, not in 3.22.2 (1ca7eba, PR #2097); backport.
 
-    fork: version 3.22.1-v5
+    ESnet fixes merged in master, not in 3.22.2; backports (one commit each,
+    ESnet author kept, dropped when the series is ported to a tag that has
+    them):
+
+        fix: udp: blocking read on the GRO receive path (high CPU usage)
+            src/net.c - ee73f17, PR #2069.
+        fix: json: release the rendered output on test reset
+            src/iperf_api.c - b5a43f6, PR #2067 (leak in a long-running server).
+        fix: net: UDP recv with MSG_TRUNC returns the datagram length
+        fix: net: reject UDP datagrams shorter than the header under MSG_TRUNC
+            src/net.c - e804e3d and 9999350, PR #2075. With --skip-rx-copy the
+            UDP receiver counted about 1 % of the bytes and no packet.
+            Test: iperf3v/tests/test_skip_rx_copy.sh.
+        fix: udp: server reply address on multi-address interfaces
+            src/iperf_udp.c - 4319beb, PR #2077. The server's UDP sockets are
+            bound to the local address of the control connection (unless -B),
+            so the replies leave from the address the client talks to.
+        fix: server: reset errno when starting a new test
+            src/iperf_api.c - dce6713, PR #2052.
+        fix: api: --nstreams no longer falls through into -b; LOST debug count
+            src/iperf_api.c, src/iperf_udp.c - 11d74b8, PR #2099.
+        fix: api: check the -l block size before truncating it to an int
+            src/iperf_api.c - d82be88, PR #2100.
+        fix: api: validate the affinity index before CPU_SET
+            src/iperf_api.c - 0da05f1, PR #2095.
+        fix: server: do not follow a symlink when creating the pidfile
+            src/iperf_api.c - c8c980d, PR #2131.
+        fix: sctp: zero-initialize the cookie buffer in iperf_sctp_accept
+            src/iperf_sctp.c, src/iperf_client_api.c - 40ce30b, PR #2141.
+
+    fix: udp: a repeated connect message is not a hard error with
+    --skip-rx-copy
+        src/net.c, src/iperf_udp.c - the "shorter than the header" check of
+        PR #2075 moves from Nrecv_no_select() to iperf_udp_recv(), after the
+        4-byte connect message or reply has been handled (resend fix above);
+        a datagram longer than the block size is no longer walked beyond the
+        receive buffer (the length returned with MSG_TRUNC is not bounded by
+        the buffer).
+        Needs: the resend fix and the two PR #2075 backports.
+        Upstream: not proposed.
+
+    windows: udp: stream sockets of the shared receive path bind like the
+    listener
+        src/iperf_udp.c - with the PR #2077 backport the listener is bound to
+        the control connection's local address; the per-stream sending
+        sockets of the Windows shared receive path use the same address.
+        Test: iperf3v/tests/loopback_udp.sh.
+        Upstream: not proposed.
 
 Known issues
 ------------

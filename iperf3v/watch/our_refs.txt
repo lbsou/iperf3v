@@ -5,3 +5,5 @@
 2133  # issue: rate-limited sender spins at 100% CPU (ours)
 2134  # PR: --bidir out-of-order fix (ours)
 2135  # PR: iperf_check_throttle sleep fix (ours)
+2075  # PR: UDP --skip-rx-copy datagram length (merged; backported, replaces our fix)
+2077  # PR: UDP server reply address on multi-address interfaces (merged; backported)
